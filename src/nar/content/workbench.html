@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!-- nar — API Workbench (Faz 4). chrome://browser/content/nar/workbench.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · API Workbench</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/workbench.css" />
+    <script type="module" src="chrome://browser/content/nar/workbench.mjs"></script>
+  </head>
+  <body>
+    <aside id="side">
+      <div class="side-head">
+        <h1>API Workbench</h1>
+      </div>
+      <div class="row">
+        <label for="env">Ortam</label>
+        <select id="env"></select>
+        <button id="env-edit" title="Ortamları düzenle">⚙</button>
+      </div>
+      <div class="row wrap">
+        <button id="new-req">+ Yeni</button>
+        <button id="import-curl">cURL içe aktar</button>
+        <button id="from-network">Ağdan al</button>
+      </div>
+      <h2>Koleksiyonlar</h2>
+      <div id="collections"></div>
+      <h2>Geçmiş</h2>
+      <div id="history"></div>
+    </aside>
+
+    <main>
+      <div class="req-line">
+        <select id="method">
+          <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
+        </select>
+        <input id="url" type="text" placeholder="{{baseUrl}}/api/..." spellcheck="false" />
+        <button id="send" class="primary">Gönder</button>
+      </div>
+      <div class="req-meta">
+        <input id="name" type="text" placeholder="İstek adı" />
+        <select id="save-col" title="Kaydedilecek koleksiyon"></select>
+        <button id="save">Kaydet</button>
+        <button id="copy-curl" title="Değişkenler çözülmüş cURL (gizliler maskeli)">cURL kopyala</button>
+        <span id="missing" class="warn"></span>
+      </div>
+
+      <nav class="tabs" data-for="req">
+        <button data-tab="headers" class="active">Başlıklar</button>
+        <button data-tab="body">Gövde</button>
+        <button data-tab="auth">Yetki</button>
+        <button data-tab="options">Ayarlar</button>
+      </nav>
+      <section class="pane" data-pane="headers">
+        <table class="kv" id="headers"><tbody></tbody></table>
+        <button class="add-row" data-table="headers">+ başlık</button>
+      </section>
+      <section class="pane" data-pane="body" hidden>
+        <div class="row">
+          <label><input type="radio" name="bodymode" value="none" checked /> yok</label>
+          <label><input type="radio" name="bodymode" value="json" /> JSON</label>
+          <label><input type="radio" name="bodymode" value="text" /> metin</label>
+          <label><input type="radio" name="bodymode" value="urlencoded" /> x-www-form-urlencoded</label>
+          <label><input type="radio" name="bodymode" value="form" /> multipart form</label>
+          <button id="format-json" title="JSON'u girintile">biçimle</button>
+        </div>
+        <textarea id="body-text" spellcheck="false" rows="10"></textarea>
+        <div id="body-fields-wrap" hidden>
+          <table class="kv" id="body-fields"><tbody></tbody></table>
+          <button class="add-row" data-table="body-fields">+ alan</button>
+        </div>
+      </section>
+      <section class="pane" data-pane="auth" hidden>
+        <div class="row">
+          <select id="auth-type"><option value="none">yok</option><option value="bearer">Bearer token</option><option value="basic">Basic</option></select>
+        </div>
+        <div class="row" id="auth-bearer" hidden><label>Token <input id="auth-token" type="text" placeholder="{{token}}" spellcheck="false" /></label></div>
+        <div class="row" id="auth-basic" hidden>
+          <label>Kullanıcı <input id="auth-user" type="text" /></label>
+          <label>Parola <input id="auth-pass" type="password" /></label>
+        </div>
+      </section>
+      <section class="pane" data-pane="options" hidden>
+        <label class="row"><input type="checkbox" id="opt-cookies" /> Tarayıcı çerezlerini gönder (kapalıyken temiz istek, Postman gibi)</label>
+        <label class="row">Zaman aşımı <input type="number" id="opt-timeout" min="1" max="300" value="30" /> sn</label>
+      </section>
+
+      <div id="response">
+        <div class="resp-line">
+          <span id="status" class="status"></span>
+          <span id="resp-meta" class="muted"></span>
+          <span id="resp-error" class="error"></span>
+        </div>
+        <nav class="tabs" data-for="resp">
+          <button data-tab="pretty" class="active">Gövde</button>
+          <button data-tab="raw">Ham</button>
+          <button data-tab="resp-headers">Başlıklar</button>
+          <button data-tab="timing">Zamanlama</button>
+        </nav>
+        <pre class="pane" data-pane="pretty" id="resp-pretty"></pre>
+        <pre class="pane" data-pane="raw" id="resp-raw" hidden></pre>
+        <section class="pane" data-pane="resp-headers" hidden><table id="resp-headers"><tbody></tbody></table></section>
+        <section class="pane" data-pane="timing" hidden><table id="resp-timing"><tbody></tbody></table></section>
+      </div>
+    </main>
+
+    <dialog id="dlg-curl">
+      <h3>cURL içe aktar</h3>
+      <p class="muted">Ağ panelinde "cURL olarak kopyala" ya da belgedeki komutu yapıştırın.</p>
+      <textarea id="curl-text" rows="10" spellcheck="false"></textarea>
+      <p id="curl-error" class="error"></p>
+      <div class="row end"><button id="curl-cancel">Vazgeç</button><button id="curl-ok" class="primary">İçe aktar</button></div>
+    </dialog>
+
+    <dialog id="dlg-env">
+      <h3>Ortamlar</h3>
+      <div class="row">
+        <select id="env-pick"></select>
+        <button id="env-add">+ Ortam</button>
+        <button id="env-del">Sil</button>
+      </div>
+      <input id="env-name" type="text" placeholder="Ortam adı" />
+      <p class="muted">Değişkenler istekte <code>{{ad}}</code> olarak kullanılır. "Gizli" işaretlilerin değeri dosyaya değil Firefox parola deposuna yazılır. Dinamik: <code>{{$uuid}}</code> <code>{{$timestamp}}</code> <code>{{$isoTimestamp}}</code> <code>{{$randomInt}}</code></p>
+      <table class="kv" id="env-vars"><tbody></tbody></table>
+      <button class="add-row" data-table="env-vars">+ değişken</button>
+      <div class="row end"><button id="env-close" class="primary">Kaydet ve kapat</button></div>
+    </dialog>
+
+    <dialog id="dlg-net">
+      <h3>Ağdan al</h3>
+      <div class="row">
+        <select id="net-tab"></select>
+        <button id="net-refresh">↻</button>
+      </div>
+      <p class="muted">Sekmenin bu panel izlemeye başladıktan sonraki istekleri listelenir; boşsa sekmeyi yenileyip ↻'ye basın.</p>
+      <div id="net-list"></div>
+      <div class="row end"><button id="net-close">Kapat</button></div>
+    </dialog>
+  </body>
+</html>

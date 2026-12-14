@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- nar — AI Debug Asistanı (Faz 2). chrome://browser/content/nar/assistant.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <!-- connect-src: Claude API + yerel/ev ağı sunucusu (http). Hangi adrese gidileceğini
+         ai/providers/local.ts sınıflandırır: internet adresleri yerel modda kodda reddedilir. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; connect-src https://api.anthropic.com http:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · AI Debug Asistanı</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/assistant.css" />
+    <script type="module" src="chrome://browser/content/nar/assistant.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>AI Debug Asistanı</h1>
+      <span id="where" class="badge" title="Konuşma verisinin gittiği yer"></span>
+      <label class="target">
+        Hedef sekme
+        <select id="target"></select>
+      </label>
+      <button id="refresh-tabs" title="Sekme listesini yenile">↻</button>
+      <button id="new" title="Yeni konuşma">Yeni</button>
+    </header>
+
+    <main>
+      <section id="log" aria-live="polite"></section>
+      <div class="composer">
+        <textarea id="input" rows="3" placeholder="Örn: Bu sayfada neden giriş butonu çalışmıyor? (⌘↩ gönderir)"></textarea>
+        <div class="actions">
+          <button id="send" class="primary">Gönder</button>
+          <button id="stop" disabled>Durdur</button>
+          <span id="stats" class="muted"></span>
+        </div>
+      </div>
+    </main>
+
+    <details id="settings">
+      <summary>Ayarlar</summary>
+      <div class="grid">
+        <label>Sağlayıcı
+          <select id="provider">
+            <option value="local">Yerel — bu makine / ev ağı (veri ağından çıkmaz)</option>
+            <option value="cloud">Bulut — Claude API (veri Anthropic'e gider)</option>
+          </select>
+        </label>
+        <label>Yerel sunucu adresi
+          <input id="local-url" placeholder="http://192.168.1.190:11434/v1" />
+        </label>
+        <label>Yerel model
+          <input id="local-model" placeholder="qwen3-coder" />
+        </label>
+        <label>Bulut modeli
+          <input id="cloud-model" placeholder="claude-opus-5-5" />
+        </label>
+        <label>Bulut düşünme derinliği
+          <select id="cloud-effort">
+            <option>low</option><option>medium</option><option>high</option><option>xhigh</option><option>max</option>
+          </select>
+        </label>
+        <label>Claude API anahtarı <span id="key-state" class="muted"></span>
+          <input id="api-key" type="password" autocomplete="off" placeholder="yeni anahtar (boş bırakılırsa değişmez)" />
+        </label>
+      </div>
+      <div class="actions">
+        <button id="save" class="primary">Kaydet</button>
+        <button id="test">Bağlantıyı dene</button>
+        <button id="clear-key">Anahtarı sil</button>
+        <span id="settings-state" class="muted"></span>
+      </div>
+      <p class="muted">Bu tarayıcıyı Claude Code / Claude Desktop gibi dış araçlara açmak için:
+        <a href="chrome://browser/content/nar/mcp.html" target="_blank">MCP sunucusu ayarları</a></p>
+    </details>
+  </body>
+</html>

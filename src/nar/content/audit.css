@@ -1,0 +1,24 @@
+/* nar — Audit Center */
+body { margin: 0; padding: 0 16px 24px; }
+header { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--in-content-border-color); }
+header h1 { font-size: 1.2em; margin: 0; margin-inline-end: auto; }
+header select { max-width: 460px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0; }
+.muted { opacity: .75; font-size: .9em; }
+#scores { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
+.score { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; padding: 10px; border: 1px solid var(--in-content-border-color); border-radius: 8px; cursor: pointer; }
+.score .ring { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4em; font-weight: 700; }
+.score .ring[data-band="good"] { background: var(--nar-good-bg); }
+.score .ring[data-band="mid"]  { background: var(--nar-warn-bg); }
+.score .ring[data-band="poor"] { background: var(--nar-bad-bg); }
+.score .counts { font-size: .85em; opacity: .8; }
+section.cat { margin-top: 18px; }
+section.cat h2 { font-size: 1.05em; margin: 0 0 6px; }
+.finding { border-inline-start: 4px solid transparent; padding: 4px 10px; margin: 4px 0; background: color-mix(in srgb, currentColor 3%, transparent); border-radius: 4px; }
+.finding[data-sev="error"] { border-color: var(--nar-bad); }
+.finding[data-sev="warning"] { border-color: var(--nar-warn); }
+.finding[data-sev="info"] { border-color: var(--nar-info); }
+.finding summary { cursor: pointer; }
+.finding .help { opacity: .8; font-size: .9em; }
+.finding ul { margin: 4px 0; padding-inline-start: 18px; font-family: monospace; font-size: .85em; }
+.passed { font-size: .9em; opacity: .8; margin-top: 6px; }

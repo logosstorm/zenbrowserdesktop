@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- nar — Capability Explorer (Faz 1G). chrome://browser/content/nar/explorer.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · Capability Explorer</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/explorer.css" />
+    <script type="module" src="chrome://browser/content/nar/explorer.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Capability Explorer</h1>
+      <span id="summary" class="muted"></span>
+      <label class="target">
+        Hedef sekme
+        <select id="target"></select>
+      </label>
+      <button id="refresh-tabs" title="Sekme listesini yenile">↻</button>
+    </header>
+    <main>
+      <nav id="tree" aria-label="Domain ve metotlar"></nav>
+      <section id="detail">
+        <h2 id="method-title">Soldan bir metot seç</h2>
+        <dl id="meta"></dl>
+        <label for="params">Parametreler (JSON — <code>target</code> otomatik eklenir)</label>
+        <textarea id="params" spellcheck="false" rows="7"></textarea>
+        <div class="actions">
+          <button id="run" class="primary" disabled>Çalıştır</button>
+          <span id="stats" class="muted"></span>
+        </div>
+        <pre id="result" aria-live="polite"></pre>
+      </section>
+    </main>
+  </body>
+</html>

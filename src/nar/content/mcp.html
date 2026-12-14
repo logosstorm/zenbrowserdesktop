@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- nar — MCP sunucusu (Faz 8). chrome://browser/content/nar/mcp.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · MCP</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/mcp.css" />
+    <script type="module" src="chrome://browser/content/nar/mcp.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>MCP sunucusu</h1>
+      <span id="badge" class="badge"></span>
+    </header>
+    <p class="muted">
+      Claude Code, Claude Desktop ya da başka bir MCP istemcisi bu tarayıcının geliştirici araçlarını kullanabilir.
+      Yalnız bu bilgisayardan (127.0.0.1) ve belirteçle erişilir. Okuma araçları doğrudan çalışır; sayfayı
+      değiştiren ya da hassas veri okuyan her çağrı hedef sekmede onayınızı ister.
+    </p>
+    <section class="row">
+      <label><input type="checkbox" id="enabled" /> Sunucuyu çalıştır</label>
+      <label>Port <input type="number" id="port" min="1024" max="65535" /></label>
+      <span id="state" class="muted"></span>
+    </section>
+    <section>
+      <h2>Bağlantı</h2>
+      <div class="kv"><span>Adres</span><code id="endpoint">—</code></div>
+      <div class="kv"><span>Belirteç</span><code id="token">••••</code>
+        <button id="show-token">Göster</button><button id="copy-token">Kopyala</button><button id="regen-token">Yenile…</button></div>
+      <h3>Claude Code</h3>
+      <pre id="snippet-cli"></pre>
+      <button class="copy" data-for="snippet-cli">Kopyala (belirteçle)</button>
+      <h3>.mcp.json / Claude Desktop</h3>
+      <pre id="snippet-json"></pre>
+      <button class="copy" data-for="snippet-json">Kopyala (belirteçle)</button>
+      <p class="muted">Belirteç Firefox parola deposunda tutulur. Yenilerseniz eski istemciler 401 alır.</p>
+    </section>
+    <section>
+      <h2>Oturum izinleri</h2>
+      <p class="muted">"Bu oturumda izin ver" ile verilen izinler (tarayıcı kapanınca silinir).</p>
+      <div id="grants"></div>
+      <button id="revoke-all">Tümünü geri al</button>
+    </section>
+    <section>
+      <h2>Son çağrılar</h2>
+      <div id="sessions" class="muted"></div>
+      <table id="log"><thead><tr><th>Saat</th><th>İstemci</th><th>Araç</th><th>Sekme</th><th>Sonuç</th><th>ms</th></tr></thead><tbody></tbody></table>
+    </section>
+  </body>
+</html>

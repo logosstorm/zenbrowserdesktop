@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- nar — Bellek & Performans paneli (Faz 3 + İz A görünürlük). chrome://browser/content/nar/memory.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · Bellek &amp; Performans</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/memory.css" />
+    <script type="module" src="chrome://browser/content/nar/memory.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Bellek &amp; Performans</h1>
+      <span id="total" class="badge" title="Tüm süreçlerin toplam RSS'i"></span>
+      <label class="toggle"><input type="checkbox" id="live" checked /> canlı (2 sn)</label>
+    </header>
+
+    <section id="sec-processes">
+      <h2>Süreçler</h2>
+      <table id="processes"><thead><tr><th>Tür</th><th>PID</th><th class="num">RSS (MiB)</th><th class="num">CPU %</th><th>Sekmeler</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section id="sec-tabs">
+      <h2>Sekmeler ve hibernation</h2>
+      <div class="actions">
+        <label class="toggle"><input type="checkbox" id="hib-enabled" /> otomatik uyutma</label>
+        <label>zaman aşımı <input type="number" id="hib-timeout" min="1" max="1440" step="1" /> dk</label>
+        <button id="hib-now" title="Seçili, sabitlenmiş, ses çalan ve formu dolu sekmeler hariç">Arka planı şimdi uyut</button>
+        <span id="hib-stats" class="muted"></span>
+      </div>
+      <table id="tabs"><thead><tr><th>Sekme</th><th>Durum</th><th class="num">Tahmini bellek (MiB)</th><th class="num">Son erişim</th><th>Not</th><th></th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section id="sec-page">
+      <h2>Sayfa analizi</h2>
+      <div class="actions">
+        <label>Hedef sekme <select id="target"></select></label>
+        <button id="refresh-targets" title="Listeyi yenile">↻</button>
+      </div>
+      <div class="actions">
+        <button id="metrics">Performans metrikleri</button>
+        <button id="coverage">CSS kapsaması</button>
+        <button id="snapshot">Heap snapshot + analiz</button>
+        <button id="snapshot-diff" disabled title="Önce bir snapshot alın">İkinci snapshot ile karşılaştır</button>
+        <button id="allocations">Bellek ayırmalarını kaydet (3 sn)</button>
+        <button id="detached" title="Belgeden kopmuş ama JS'in hâlâ tuttuğu DOM düğümleri">Kopuk DOM ara</button>
+        <button id="interactions" title="10 sn boyunca sayfada tıklayın / yazın">Etkileşim gecikmesi (INP, 10 sn)</button>
+      </div>
+      <div id="page-out" class="out"></div>
+    </section>
+
+    <section id="sec-profiler">
+      <h2>CPU profili (tarayıcı geneli)</h2>
+      <div class="actions">
+        <label>süre <input type="number" id="prof-secs" min="1" max="60" value="5" /> sn</label>
+        <button id="profile">Profil kaydet</button>
+        <button id="profile-compare" disabled title="Önce iki profil kaydedin">Son iki profili karşılaştır</button>
+        <span id="prof-state" class="muted"></span>
+      </div>
+      <div id="prof-out" class="out"></div>
+    </section>
+  </body>
+</html>

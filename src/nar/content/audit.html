@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- nar — Audit Center (Faz 5). chrome://browser/content/nar/audit.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · Audit Center</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/audit.css" />
+    <script type="module" src="chrome://browser/content/nar/audit.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Audit Center</h1>
+      <label>Sekme <select id="target"></select></label>
+      <button id="refresh-targets" title="Listeyi yenile">↻</button>
+    </header>
+    <div class="actions">
+      <label><input type="checkbox" class="cat" value="accessibility" checked /> Erişilebilirlik</label>
+      <label><input type="checkbox" class="cat" value="seo" checked /> SEO</label>
+      <label><input type="checkbox" class="cat" value="security" checked /> Güvenlik</label>
+      <label><input type="checkbox" class="cat" value="performance" checked /> Performans</label>
+      <label><input type="checkbox" class="cat" value="best-practices" checked /> İyi uygulamalar</label>
+      <button id="run" class="primary">Denetle</button>
+      <button id="save-md" disabled>Markdown olarak kaydet</button>
+      <span id="state" class="muted"></span>
+    </div>
+    <div id="scores"></div>
+    <div id="notes" class="muted"></div>
+    <div id="results"></div>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+/* nar — ortak panel teması (Faz 7). Açık / koyu: kök öğenin `color-scheme`i (panel-host) + light-dark(). */
+:root {
+  --nar-accent: light-dark(#b3123f, #ff6b8b);          /* nar (narçiçeği) */
+  --nar-accent-soft: color-mix(in srgb, var(--nar-accent) 14%, transparent);
+  --nar-good: light-dark(#1a7f37, #3fb950);
+  --nar-warn: light-dark(#a15c00, #f0a020);
+  --nar-bad: light-dark(#c62828, #ff6b6b);
+  --nar-info: light-dark(#0a66c2, #58a6ff);
+  --nar-good-bg: color-mix(in srgb, var(--nar-good) 16%, transparent);
+  --nar-warn-bg: color-mix(in srgb, var(--nar-warn) 22%, transparent);
+  --nar-bad-bg: color-mix(in srgb, var(--nar-bad) 18%, transparent);
+  --nar-surface: light-dark(#ffffff, #1c1b22);
+  --nar-text: light-dark(#15141a, #fbfbfe);
+}
+body { background: var(--nar-surface); color: var(--nar-text); }
+button.primary { background-color: var(--nar-accent); border-color: var(--nar-accent); color: light-dark(#fff, #15141a); }
+button.primary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--nar-accent) 85%, black); }
+a { color: var(--nar-accent); }
+:focus-visible { outline-color: var(--nar-accent); }
+
+/* DevTools araç kutusu içinde: hedef sabit (araç kutusunun sekmesi), daha sıkı yerleşim */
+:root.nar-in-toolbox body { padding-top: 0; font-size: 12px; }
+:root.nar-in-toolbox header { padding: 6px 0; }
+:root.nar-in-toolbox header h1 { font-size: 1em; }
+:root.nar-in-toolbox header label:has(#target),
+:root.nar-in-toolbox #refresh-targets { display: none; }

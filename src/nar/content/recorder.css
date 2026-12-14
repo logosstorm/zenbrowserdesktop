@@ -1,0 +1,26 @@
+/* nar — Recorder / Replayer */
+body { margin: 0; padding: 0 16px 24px; }
+header { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--in-content-border-color); }
+header h1 { font-size: 1.2em; margin: 0; margin-inline-end: auto; }
+header select { max-width: 460px; }
+.actions, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.muted { opacity: .75; font-size: .9em; }
+main { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
+aside h2 { font-size: 1em; margin: 8px 0; }
+#recordings { list-style: none; padding: 0; margin: 0; }
+#recordings li { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+#recordings li[aria-selected="true"] { background: color-mix(in srgb, currentColor 10%, transparent); }
+#recordings li .meta { display: block; font-size: .8em; opacity: .7; }
+#name { flex: 1; min-width: 200px; font-weight: 600; }
+#steps { padding-inline-start: 28px; }
+#steps li { padding: 4px 6px; border-radius: 4px; margin: 2px 0; }
+#steps li .sel { font-family: monospace; font-size: .85em; opacity: .8; margin-inline-start: 6px; }
+#steps li .res { float: inline-end; font-size: .85em; }
+#steps li[data-ok="true"] { background: var(--nar-good-bg); }
+#steps li[data-ok="false"] { background: var(--nar-bad-bg); }
+#steps li[data-skipped="true"] { opacity: .5; }
+#steps li button.del { float: inline-end; margin-inline-start: 6px; padding: 0 6px; min-height: auto; }
+#steps.live li:last-child { outline: 1px dashed currentColor; }
+#json { width: 100%; min-height: 220px; font-family: monospace; font-size: .85em; }
+#fail-shot { max-width: 100%; border: 1px solid var(--in-content-border-color); margin-top: 8px; }
+#vars label { display: block; margin: 6px 0; }

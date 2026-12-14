@@ -1,0 +1,74 @@
+/* nar — Capability Explorer. Renk/yazı tipi in-content/common.css token'larından gelir. */
+body {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-color, color-mix(in srgb, currentColor 15%, transparent));
+}
+header h1 { margin: 0; font-size: 1.3em; }
+header .target { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; }
+header select { max-width: 360px; }
+.muted { opacity: 0.7; font-size: 0.9em; }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) 1fr;
+  min-height: 0;
+}
+#tree {
+  overflow: auto;
+  padding: 8px;
+  border-inline-end: 1px solid var(--border-color, color-mix(in srgb, currentColor 15%, transparent));
+}
+#tree summary { font-weight: 600; padding: 6px 4px; cursor: pointer; }
+.method {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 1px 0;
+  padding: 4px 8px 4px 18px;
+  min-height: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: start;
+  font-weight: normal;
+}
+.method:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.method.active { background: color-mix(in srgb, AccentColor 22%, transparent); }
+.method .name { flex: 1; font-family: monospace; }
+.lvl {
+  font-size: 0.75em;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.lvl-B, .lvl-AB { background: var(--nar-warn-bg); }
+.lvl-C, .lvl-BC { background: var(--nar-bad-bg); }
+.warn { color: var(--nar-warn); font-size: 0.8em; }
+
+#detail { overflow: auto; padding: 16px 24px; }
+#detail h2 { font-family: monospace; margin-top: 0; }
+#meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 16px; }
+#meta dt { opacity: 0.7; }
+#meta dd { margin: 0; font-family: monospace; word-break: break-word; }
+#params { width: 100%; box-sizing: border-box; font-family: monospace; }
+.actions { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
+#result {
+  min-height: 4em;
+  padding: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#result.error { color: var(--nar-bad); }

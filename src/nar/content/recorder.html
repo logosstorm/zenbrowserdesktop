@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- nar — Recorder / Replayer (Faz 6). chrome://browser/content/nar/recorder.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: blob:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · Recorder</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/recorder.css" />
+    <script type="module" src="chrome://browser/content/nar/recorder.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Recorder / Replayer</h1>
+      <label>Sekme <select id="target"></select></label>
+      <button id="refresh-targets" title="Listeyi yenile">↻</button>
+    </header>
+    <div class="actions">
+      <button id="rec" class="primary">● Kaydı başlat</button>
+      <input id="rec-name" placeholder="Kayıt adı (isteğe bağlı)" />
+      <button id="shot" title="Hedef sekmenin tam sayfa görüntüsü → İndirilenler">Tam sayfa ekran görüntüsü</button>
+      <span id="state" class="muted"></span>
+    </div>
+    <main>
+      <aside>
+        <h2>Kayıtlar</h2>
+        <ul id="recordings"></ul>
+      </aside>
+      <section id="detail">
+        <div id="empty" class="muted">Bir kayıt seçin ya da yeni kayıt başlatın. Kayıt sırasında sayfada yaptıklarınız (tıklama, yazma, seçim, Enter/Tab/Esc, kaydırma, sayfa geçişi) adım olarak eklenir; parolalar kaydedilmez, oynatırken sorulur.</div>
+        <div id="editor" hidden>
+          <div class="row">
+            <input id="name" />
+            <button id="replay" class="primary">▶ Oynat</button>
+            <label>Adımlar arası <select id="slowmo"><option value="0">0 ms</option><option value="250">250 ms</option><option value="1000">1 sn</option></select></label>
+            <select id="format"><option value="puppeteer">Puppeteer (Firefox + BiDi)</option><option value="bidi">WebDriver BiDi komutları</option><option value="nar">nar JSON</option></select>
+            <button id="export">Dışa aktar</button>
+            <button id="copy">Kopyala</button>
+            <button id="delete">Sil</button>
+          </div>
+          <ol id="steps"></ol>
+          <details id="add-assert">
+            <summary>Doğrulama adımı ekle</summary>
+            <div class="row">
+              <select id="as-type"><option value="assertText">Metin var (seçici + metin)</option><option value="assertUrl">Adres içerir</option><option value="waitFor">Öğe görünene dek bekle</option></select>
+              <input id="as-sel" placeholder="Seçici (#id, aria/Ad, text/Metin)" />
+              <input id="as-text" placeholder="Metin / adres parçası" />
+              <button id="as-add">Ekle</button>
+            </div>
+          </details>
+          <details id="json-box">
+            <summary>JSON olarak düzenle</summary>
+            <textarea id="json" spellcheck="false"></textarea>
+            <button id="json-save">Kaydet</button>
+          </details>
+          <div id="result"></div>
+          <img id="fail-shot" alt="Hata anındaki ekran görüntüsü" hidden />
+        </div>
+      </section>
+    </main>
+    <dialog id="vars-dialog">
+      <form method="dialog">
+        <h3>Oynatma için değerler</h3>
+        <p class="muted">Bu değerler kaydedilmez; yalnız bu oynatmada kullanılır.</p>
+        <div id="vars"></div>
+        <menu><button value="cancel">Vazgeç</button><button id="vars-ok" value="ok" class="primary">Oynat</button></menu>
+      </form>
+    </dialog>
+  </body>
+</html>

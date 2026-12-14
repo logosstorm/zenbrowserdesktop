@@ -1,0 +1,34 @@
+/* nar — AI Debug Asistanı */
+body { display: flex; flex-direction: column; height: 100vh; margin: 0; padding: 0 16px; box-sizing: border-box; }
+header { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--in-content-border-color); }
+header h1 { font-size: 1.2em; margin: 0; }
+.target { margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }
+.target select { max-width: 380px; }
+
+.badge { font-size: .85em; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--in-content-border-color); }
+.badge[data-location="device"] { background: var(--nar-good-bg); }
+.badge[data-location="lan"]    { background: color-mix(in srgb, teal 18%, transparent); }
+.badge[data-location="cloud"]  { background: var(--nar-warn-bg); }
+.badge[data-location="none"]   { background: color-mix(in srgb, gray 20%, transparent); }
+
+main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#log { flex: 1; overflow-y: auto; padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+.msg { white-space: pre-wrap; padding: 8px 12px; border-radius: 8px; max-width: 90%; line-height: 1.45; }
+.msg.user { align-self: flex-end; background: color-mix(in srgb, var(--in-content-primary-button-background) 20%, transparent); }
+.msg.assistant { align-self: flex-start; background: var(--in-content-box-background); border: 1px solid var(--in-content-border-color); }
+.msg.tool { align-self: flex-start; font-family: monospace; font-size: .85em; opacity: .75; padding: 2px 12px; }
+.msg.note { align-self: center; font-size: .9em; opacity: .8; }
+.msg.error { color: var(--nar-bad); opacity: 1; }
+
+.composer { border-top: 1px solid var(--in-content-border-color); padding: 10px 0; }
+.composer textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.muted { opacity: .7; font-size: .9em; }
+
+#settings { border-top: 1px solid var(--in-content-border-color); padding: 8px 0 12px; }
+#settings summary { cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px 16px; margin-top: 10px; }
+.grid label { display: flex; flex-direction: column; gap: 4px; }
+.msg.assistant.streaming::after { content: "▍"; opacity: .6; animation: nar-blink 1s steps(1) infinite; }
+.msg.assistant.discarded { opacity: .5; text-decoration: line-through; }
+@keyframes nar-blink { 50% { opacity: 0; } }
