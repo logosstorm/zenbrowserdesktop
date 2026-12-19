@@ -27,7 +27,13 @@
       <section class="pane">
         <div class="bar">
           <strong class="ptitle"></strong>
-          <select class="model" aria-label="Cihaz modeli"></select>
+          <span class="picker">
+            <button class="model" type="button" aria-haspopup="listbox" aria-expanded="false" title="Cihaz modeli ve ölçüsü"><span class="mlabel"></span> ▾</button>
+            <div class="menu" role="listbox" aria-label="Cihaz modeli" hidden>
+              <input class="mfilter" type="search" placeholder="Cihaz ara…" aria-label="Cihaz ara" />
+              <div class="mlist"></div>
+            </div>
+          </span>
           <span class="size">
             <input class="w" type="number" min="200" max="4096" aria-label="Genişlik (CSS piksel)" />
             <span>×</span>

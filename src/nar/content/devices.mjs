@@ -25,28 +25,103 @@ function savePanes() {
         console.error(e);
     }
 }
-function fillModels(sel) {
-    const groups = new Map();
-    for (const d of D.DEVICES) {
-        let g = groups.get(d.kind);
-        if (!g) {
-            g = document.createElement("optgroup");
-            g.label = D.KIND_TR[d.kind];
-            groups.set(d.kind, g);
-            sel.append(g);
+/** Cihaz listesi: standart <select> yerine kendi açılır listemiz (ayrı chrome penceresinde <select> açılmıyor). */
+function deviceLabel(id) {
+    if (id === D.CUSTOM_ID)
+        return "Özel ölçü (masaüstü)";
+    const d = D.DEVICES.find((x) => x.id === id);
+    return d ? d.name : id;
+}
+function fillModels(root, onPick) {
+    const btn = $(".model", root);
+    const menu = $(".menu", root);
+    const list = $(".mlist", menu);
+    const filter = $(".mfilter", menu);
+    const entries = D.DEVICES.map((d) => ({ id: d.id, kind: D.KIND_TR[d.kind], name: d.name, dim: `${d.width}×${d.height} · ${d.dpr}x` }));
+    entries.push({ id: D.CUSTOM_ID, kind: "Diğer", name: "Özel ölçü (masaüstü)", dim: "genişlik × yükseklik" });
+    const render = () => {
+        const q = filter.value.trim().toLocaleLowerCase("tr");
+        list.textContent = "";
+        let kind = "";
+        for (const e of entries) {
+            if (q && !`${e.name} ${e.kind} ${e.dim}`.toLocaleLowerCase("tr").includes(q))
+                continue;
+            if (e.kind !== kind) {
+                kind = e.kind;
+                const g = document.createElement("div");
+                g.className = "mgroup";
+                g.textContent = kind;
+                list.append(g);
+            }
+            const o = document.createElement("div");
+            o.className = "mopt";
+            o.setAttribute("role", "option");
+            o.dataset.id = e.id;
+            o.setAttribute("aria-selected", String(e.id === root.dataset.device));
+            const n = document.createElement("span");
+            n.textContent = e.name;
+            const s = document.createElement("span");
+            s.className = "dim";
+            s.textContent = e.dim;
+            o.append(n, s);
+            list.append(o);
         }
-        const o = document.createElement("option");
-        o.value = d.id;
-        o.textContent = `${d.name} — ${d.width}×${d.height}`;
-        g.append(o);
-    }
-    const g = document.createElement("optgroup");
-    g.label = "Diğer";
-    const o = document.createElement("option");
-    o.value = D.CUSTOM_ID;
-    o.textContent = "Özel ölçü (masaüstü)";
-    g.append(o);
-    sel.append(g);
+        const sel = list.querySelector('.mopt[aria-selected="true"]') ?? list.querySelector(".mopt");
+        sel?.classList.add("active");
+        sel?.scrollIntoView({ block: "nearest" });
+    };
+    const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+    const open = () => {
+        for (const m of Array.from(document.querySelectorAll(".menu")))
+            m.hidden = true;
+        filter.value = "";
+        menu.hidden = false;
+        btn.setAttribute("aria-expanded", "true");
+        render();
+        filter.focus();
+    };
+    const pick = (id) => { close(); btn.focus(); onPick(id); };
+    btn.addEventListener("click", () => (menu.hidden ? open() : close()));
+    list.addEventListener("click", e => {
+        const o = e.target.closest(".mopt");
+        if (o?.dataset.id)
+            pick(o.dataset.id);
+    });
+    list.addEventListener("mousemove", e => {
+        const o = e.target.closest(".mopt");
+        if (!o || o.classList.contains("active"))
+            return;
+        list.querySelector(".mopt.active")?.classList.remove("active");
+        o.classList.add("active");
+    });
+    filter.addEventListener("input", render);
+    menu.addEventListener("keydown", e => {
+        const opts = Array.from(list.querySelectorAll(".mopt"));
+        const i = opts.findIndex(o => o.classList.contains("active"));
+        if (e.key === "Escape") {
+            e.preventDefault();
+            close();
+            btn.focus();
+        }
+        else if (e.key === "Enter") {
+            e.preventDefault();
+            const id = opts[i]?.dataset.id;
+            if (id)
+                pick(id);
+        }
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (!opts.length)
+                return;
+            const j = e.key === "ArrowDown" ? Math.min(opts.length - 1, i + 1) : Math.max(0, i - 1);
+            opts[i]?.classList.remove("active");
+            opts[j].classList.add("active");
+            opts[j].scrollIntoView({ block: "nearest" });
+        }
+    });
+    document.addEventListener("mousedown", e => { if (!menu.hidden && !e.target.closest?.(".picker")?.contains(btn))
+        close(); });
+    window.addEventListener("blur", close);
 }
 function makeBrowser() {
     const b = document.createXULElement("browser");
@@ -88,7 +163,9 @@ function layout(p) {
     $(".info", p.root).title = p.vp.ua ? `Kullanıcı ajanı: ${p.vp.ua}` : "Kullanıcı ajanı: bu tarayıcınınki";
 }
 function renderBar(p) {
-    $(".model", p.root).value = p.cfg.deviceId;
+    p.root.dataset.device = p.cfg.deviceId;
+    $(".mlabel", p.root).textContent = deviceLabel(p.cfg.deviceId);
+    $(".model", p.root).title = `Cihaz: ${deviceLabel(p.cfg.deviceId)} — ${p.vp.width}×${p.vp.height}, ${p.vp.dpr}x (değiştirmek için tıklayın)`;
     $(".w", p.root).value = String(p.vp.width);
     $(".h", p.root).value = String(p.vp.height);
     $(".rotate", p.root).disabled = p.cfg.deviceId === D.CUSTOM_ID;
@@ -164,7 +241,6 @@ function buildPane(i, cfg) {
     const root = tpl.content.firstElementChild.cloneNode(true);
     root.dataset.index = String(i);
     $(".ptitle", root).textContent = D.PANE_TITLES[i];
-    fillModels($(".model", root));
     $("#grid").append(root);
     const browser = makeBrowser();
     $(".frame", root).append(browser);
@@ -179,8 +255,7 @@ function buildPane(i, cfg) {
     catch (e) {
         console.error(e);
     }
-    $(".model", root).addEventListener("change", e => {
-        const id = e.target.value;
+    fillModels(root, id => {
         const keepLandscape = D.DEVICES.find((d) => d.id === id)?.kind === "tablet" ? p.cfg.landscape : false;
         setConfig(p, id === D.CUSTOM_ID ? { deviceId: id, landscape: false, width: p.vp.width, height: p.vp.height, dpr: p.vp.dpr } : { deviceId: id, landscape: keepLandscape });
     });
