@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!-- nar — SEO incelemesi kenar çubuğu (sayfa araçları). chrome://browser/content/nar/seo.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'; connect-src https: http: file:" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · SEO incelemesi</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/seo.css" />
+    <script type="module" src="chrome://browser/content/nar/seo.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="url" id="page-url">—</div>
+      <div class="actions">
+        <button id="run" class="primary">İncele</button>
+        <button id="copy-md" disabled title="Raporu Markdown olarak panoya kopyala">Kopyala</button>
+        <button id="save-md" disabled title="Raporu Markdown dosyası olarak kaydet">Kaydet</button>
+        <button id="settings-toggle" title="Google PageSpeed Insights ayarları">Ayarlar</button>
+      </div>
+    </header>
+    <div id="stale" hidden>
+      <span>Seçili sekme değişti.</span>
+      <button id="run-current">Bu sekmeyi incele</button>
+    </div>
+    <section id="settings" hidden>
+      <label><input type="checkbox" id="psi-enabled" /> Google PageSpeed Insights ile de incele</label>
+      <p class="muted">Açıkken sayfa adresi Google'a gönderilir; Google sayfayı kendi sunucularından açar (Lighthouse) ve
+        Chrome kullanıcılarının gerçek ölçümlerini (CrUX) ekler. Yalnız herkese açık adreslerde çalışır.</p>
+      <label>Cihaz
+        <select id="psi-strategy">
+          <option value="mobile">Mobil (Google mobil öncelikli dizinler)</option>
+          <option value="desktop">Masaüstü</option>
+          <option value="both">İkisi de</option>
+        </select>
+      </label>
+      <label class="key">API anahtarı (isteğe bağlı)
+        <input type="password" id="psi-key" autocomplete="off" placeholder="anahtarsız: günlük kota düşük" />
+      </label>
+      <div class="row">
+        <button id="psi-key-save">Anahtarı kaydet</button>
+        <button id="psi-key-clear">Sil</button>
+        <span id="psi-key-state" class="muted"></span>
+      </div>
+      <p class="muted">Anahtar Firefox parola deposunda saklanır. Google Cloud Console → PageSpeed Insights API.</p>
+    </section>
+    <div id="state" class="muted" role="status"></div>
+    <section id="summary" hidden>
+      <div class="ring" id="score"></div>
+      <div class="sum-right">
+        <div class="sum-title">nar SEO puanı</div>
+        <div class="counts" id="counts"></div>
+        <div class="lh" id="lh"></div>
+      </div>
+    </section>
+    <nav id="filters" hidden>
+      <button data-f="all" aria-pressed="true">Tümü</button>
+      <button data-f="fail">Başarısız</button>
+      <button data-f="warn">Uyarı</button>
+      <button data-f="pass">Başarılı</button>
+      <button data-f="info">Bilgi</button>
+    </nav>
+    <div id="groups"></div>
+    <div id="notes" class="muted"></div>
+  </body>
+</html>

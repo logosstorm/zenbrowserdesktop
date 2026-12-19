@@ -56,6 +56,7 @@ EXTRA_JS_MODULES.nar.browser["tab-lifecycle"] += [
 ]
 
 EXTRA_JS_MODULES.nar.browser.ui += [
+    "modules/browser/ui/page-tools.sys.mjs",
     "modules/browser/ui/toolbar.sys.mjs",
 ]
 
@@ -77,6 +78,16 @@ EXTRA_JS_MODULES.nar.mcp += [
     "modules/mcp/bridge.sys.mjs",
     "modules/mcp/protocol.sys.mjs",
     "modules/mcp/service.sys.mjs",
+]
+
+EXTRA_JS_MODULES.nar.pagetools += [
+    "modules/pagetools/actor-child.sys.mjs",
+    "modules/pagetools/actor-parent.sys.mjs",
+    "modules/pagetools/devices.sys.mjs",
+    "modules/pagetools/png.sys.mjs",
+    "modules/pagetools/seo-facts.sys.mjs",
+    "modules/pagetools/seo-rules.sys.mjs",
+    "modules/pagetools/service.sys.mjs",
 ]
 
 EXTRA_JS_MODULES.nar.permissions += [

@@ -19,8 +19,12 @@
  *   sekmelerini ŞİMDİ uyut (zaman eşiği yok; seçili, pinned, ses, WebRTC, form vb. korumalar geçerli).
  *   Sayı sekme olaylarıyla (TabBrowserDiscarded/Inserted, TabOpen/Close) ve `nar-hibernation-tick` ile güncellenir.
  *
+ * - Sayfa araçları (page-tools.ts): tam sayfa ekran görüntüsü, çoklu cihaz görünümü, SEO incelemesi —
+ *   kenar çubuğunun alt düğme sırasında; `narToolbar.pageTools`.
+ *
  * Widget'lar CustomizableUI ile süreç başına BİR kez kaydedilir; kullanıcı yerlerini değiştirebilir / kaldırabilir.
  */
+import { installPageTools } from "./page-tools.sys.mjs";
 export const ASSISTANT_URL = "chrome://browser/content/nar/assistant.html";
 const ASSISTANT_ID = "nar-assistant-button";
 const HIBERNATION_ID = "nar-hibernation-button";
@@ -283,5 +287,11 @@ export const NarToolbar = {
             console.error("nar toolbar: mcp", e);
         }
         state.refreshBadge = () => refreshBadge(window);
+        try {
+            state.pageTools = installPageTools(window);
+        }
+        catch (e) {
+            console.error("nar toolbar: sayfa araçları", e);
+        }
     },
 };
