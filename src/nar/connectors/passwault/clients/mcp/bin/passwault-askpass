@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+/**
+ * SSH_ASKPASS yardımcısı — Claude'un normal ssh'sine passWault'tan parola / anahtar parolası
+ * verir; değer yalnız ssh'ye gider. Kurallar: src/askpass.mjs.
+ *
+ * Claude Code'da etkinleştirme (~/.claude/settings.json → "env"):
+ *   "SSH_ASKPASS": "/var/www/passWault/clients/mcp/bin/passwault-askpass",
+ *   "SSH_ASKPASS_REQUIRE": "force"
+ */
+import { askpass, durumDeposu, sshBaglami } from "../src/askpass.mjs";
+import { ayarOku } from "../src/ayar.mjs";
+import { anahtarlikAc, dosyaAnahtarligi } from "../src/anahtarlik.mjs";
+import { Kasa } from "../src/kasa.mjs";
+import { insanaEvetHayir, insanaSor, insandanGirdi } from "../src/onay.mjs";
+import { kullanimYaz } from "../src/gunluk.mjs";
+import { CLIENT_VERSION } from "../../../web/js/platform.js";
+
+const bitir = (kod, metin) => { if (metin) process.stderr.write(`passwault-askpass: ${metin}\n`); process.exit(kod); };
+
+// Test kipi YALNIZ NODE_ENV=test iken: dosyadan anahtarlık ve sabit onay (gerçek ortamda yok sayılır).
+const test = process.env.NODE_ENV === "test";
+let ayar;
+try { ayar = await ayarOku(); } catch (e) { bitir(1, e.message); }
+const anahtarlik = test && process.env.PW_AJAN_TEST_ANAHTARLIK
+  ? dosyaAnahtarligi(process.env.PW_AJAN_TEST_ANAHTARLIK)
+  : anahtarlikAc({ koleksiyon: ayar.anahtarlik_koleksiyonu ?? "Login" });
+const onay = test && process.env.PW_AJAN_TEST_ONAY ? async () => process.env.PW_AJAN_TEST_ONAY : insanaSor;
+// Test: PW_AJAN_TEST_GIRDI="değer" (sormadan) ya da "değer|sor"; boş → vazgeçti. PW_AJAN_TEST_EVET="1" → evet.
+const girdi = test && "PW_AJAN_TEST_GIRDI" in process.env
+  ? async () => { const [deger, s] = process.env.PW_AJAN_TEST_GIRDI.split("|"); return deger ? { deger, sormadan: s !== "sor" } : null; }
+  : insandanGirdi;
+const evetHayir = test && "PW_AJAN_TEST_EVET" in process.env ? async () => process.env.PW_AJAN_TEST_EVET === "1" : insanaEvetHayir;
+
+let r;
+try {
+  r = await askpass({ istem: process.argv.slice(2).join(" "), ppid: process.ppid }, {
+    baglamGetir: (ppid) => sshBaglami(ppid, { sshYolu: ayar.ssh_yolu || "/usr/bin/ssh" }),
+    kasaAc: () => Kasa.ac({ ayar, anahtarlik, surum: CLIENT_VERSION }),
+    insanaSor: onay,
+    insandanGirdi: girdi,
+    insanaEvetHayir: evetHayir,
+    durum: durumDeposu(),
+    asla: ayar.asla,
+  });
+} catch (e) {
+  r = { cikti: null, neden: e.message };
+}
+await kullanimYaz({ arac: "askpass", kayit: r.kayit ?? null, sonuc: r.cikti !== null ? "verildi" : "verilmedi", neden: r.neden });
+if (r.cikti !== null) { process.stdout.write(r.cikti + "\n"); process.exit(0); }
+bitir(1, r.neden);

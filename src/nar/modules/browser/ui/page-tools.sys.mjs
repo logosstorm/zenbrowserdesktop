@@ -7,19 +7,36 @@
  *  2. `nar-devices-button`: çoklu cihaz görünümü — ayrı pencerede 4 bölme (masaüstü, tablet yatay, tablet dikey,
  *     mobil); her bölmede model ve ölçü seçimi (chrome://browser/content/nar/devices.html).
  *  3. `nar-seo-button`: SEO incelemesi kenar çubuğu (chrome://browser/content/nar/seo.html) — aç / kapat.
+ *  4. `nar-accounts-button`: proje test hesapları kenar çubuğu (chrome://browser/content/nar/accounts.html) — OwlVault'taki
+ *     kiracı adresleri ve kullanıcıları; "Space'i aç" ve "Doldur" (project-space.ts, vault/service.ts).
  *
- * Neden alt sıra: Zen'in tek araç çubuğu kipinde nav-bar ~220 px; oradaki düğmeler "⋯" menüsüne taşar.
- * Kenar çubuğunun alt sırası (zen-sidebar-foot-buttons) her zaman görünür.
+ * Yer: kenar çubuğunun alt sırasının (zen-sidebar-foot-buttons) hemen ÜSTÜNDE kendi araç satırımız `nar-sidebar-tools`
+ * (CustomizableUI alanı; düğmeler yine taşınabilir). Alt sıra orijinal Zen'deki gibi kalır: menü, Space simgeleri, "+".
+ * Önceden düğmeler alt sıradaydı ve Space simgelerini 14 px'e sıkıştırıp görünmez yapıyordu (Space'ten geri dönülemiyordu);
+ * ilk açılışta oradan bu satıra bir kez taşınır (nar.pagetools.row).
  */
+import { openProjectSpace } from "./project-space.sys.mjs";
 export const SCREENSHOT_ID = "nar-screenshot-button";
 export const DEVICES_ID = "nar-devices-button";
 export const SEO_ID = "nar-seo-button";
 export const DEVICES_URL = "chrome://browser/content/nar/devices.html";
 export const SEO_URL = "chrome://browser/content/nar/seo.html";
 export const SEO_SIDEBAR_ID = "nar-seo-sidebar";
+export const ACCOUNTS_ID = "nar-accounts-button";
+export const ACCOUNTS_URL = "chrome://browser/content/nar/accounts.html";
+export const ACCOUNTS_SIDEBAR_ID = "nar-accounts-sidebar";
 const FOOT_AREA = "zen-sidebar-foot-buttons";
+export const TOOLS_AREA = "nar-sidebar-tools";
+const ROW_PREF = "nar.pagetools.row";
+const TOOL_IDS = [SCREENSHOT_ID, DEVICES_ID, SEO_ID, ACCOUNTS_ID];
+const ROW_CSS = `
+#nar-sidebar-tools { background: transparent; gap: var(--zen-space-4, 4px); align-items: center; justify-content: center;
+  padding-inline: var(--zen-toolbox-padding, 6px); min-height: 0; }
+#nar-sidebar-tools > .toolbarbutton-1 { padding: 0 !important; --zen-toolbar-button-size: 18px; }
+:root:not([zen-sidebar-expanded="true"]) #nar-sidebar-tools { flex-direction: column; }
+#navigator-toolbox[zen-has-hover] #nar-sidebar-tools, #nar-sidebar-tools { opacity: 1; }
+`;
 const DIR_PREF = "nar.pagetools.screenshot.dir";
-const PLACED_PREF = "nar.pagetools.placed";
 const winOfNode = (n) => n.ownerDocument.defaultView;
 const svc = () => ChromeUtils.importESModule("resource:///modules/nar/pagetools/service.sys.mjs")
     .narPageTools({ ChromeUtils, Services, IOUtils });
@@ -146,64 +163,101 @@ function openDevices(window, url) {
     const feats = `chrome,dialog=no,resizable,all,width=${Math.max(1000, s.availWidth - 40)},height=${Math.max(700, s.availHeight - 40)}`;
     return Services.ww.openWindow(null, `${DEVICES_URL}${page ? "?url=" + encodeURIComponent(page) : ""}`, "_blank", feats, null);
 }
-/** SEO kenar çubuğunu aç / kapat. */
-async function toggleSeo(window, force) {
+/** Kenar çubuğu panelini aç / kapat. */
+async function toggleSidebar(window, id, title, url, force) {
     const SC = window.SidebarController;
     if (!SC)
         throw new Error("kenar çubuğu denetleyicisi yok");
-    const open = SC.isOpen && SC.currentID === SEO_SIDEBAR_ID;
+    const open = SC.isOpen && SC.currentID === id;
     if (open && force !== true) {
         SC.hide();
         return false;
     }
     if (open)
         return true;
-    SC.sidebars.set(SEO_SIDEBAR_ID, { title: "SEO incelemesi", label: "SEO incelemesi", url: SEO_URL });
-    await SC.show(SEO_SIDEBAR_ID);
+    SC.sidebars.set(id, { title, label: title, url });
+    await SC.show(id);
     const box = window.document.getElementById("sidebar-box");
     if (box && box.getBoundingClientRect().width < 400)
         box.style.width = "460px";
     return true;
 }
-function createWidgets() {
+const toggleSeo = (window, force) => toggleSidebar(window, SEO_SIDEBAR_ID, "SEO incelemesi", SEO_URL, force);
+const toggleAccounts = (window, force) => toggleSidebar(window, ACCOUNTS_SIDEBAR_ID, "Test hesapları", ACCOUNTS_URL, force);
+/** Alt sıranın üstüne kendi araç satırımızı ekle ve CustomizableUI alanı olarak kaydet. */
+function ensureToolsRow(window, CustomizableUI) {
+    if (!CustomizableUI.areas.includes(TOOLS_AREA)) {
+        CustomizableUI.registerArea(TOOLS_AREA, { type: CustomizableUI.TYPE_TOOLBAR, defaultPlacements: TOOL_IDS, defaultCollapsed: null });
+    }
+    const doc = window.document;
+    const foot = doc.getElementById(FOOT_AREA);
+    if (!foot || doc.getElementById(TOOLS_AREA))
+        return !!doc.getElementById(TOOLS_AREA);
+    const row = doc.createXULElement("toolbar");
+    for (const [k, v] of Object.entries({
+        id: TOOLS_AREA, class: "browser-toolbar customization-target", customizable: "true", skipintoolbarset: "true",
+        brighttext: "true", fullscreentoolbar: "true", context: "toolbar-context-menu", mode: "icons", "aria-label": "nar araçları",
+    }))
+        row.setAttribute(k, v);
+    foot.before(row);
+    try {
+        const wu = window.windowUtils;
+        wu.loadSheetUsingURIString("data:text/css;charset=utf-8," + encodeURIComponent(ROW_CSS), wu.AUTHOR_SHEET);
+    }
+    catch (e) {
+        console.error("nar sayfa araçları: satır stili", e);
+    }
+    CustomizableUI.registerToolbarNode(row);
+    return true;
+}
+function createWidgets(window) {
     const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
+    let row = false;
+    try {
+        row = ensureToolsRow(window, CustomizableUI);
+    }
+    catch (e) {
+        console.error("nar sayfa araçları: araç satırı", e);
+    }
+    const area = row ? TOOLS_AREA : CustomizableUI.AREA_NAVBAR;
     const defs = [
         [SCREENSHOT_ID, "Tam sayfa ekran görüntüsü", "Tam sayfa ekran görüntüsü (en yüksek kalite, PNG) — kaydetme yerini sorar", "screenshot.svg", w => { takeScreenshot(w).catch(e => console.error(e)); }],
         [DEVICES_ID, "Çoklu cihaz görünümü", "Çoklu cihaz görünümü: masaüstü, tablet yatay / dikey ve mobil yan yana (model ve ölçü seçilebilir)", "split-layout.svg", w => { openDevices(w); }],
         [SEO_ID, "SEO incelemesi", "SEO incelemesi: Google ölçütleriyle ayrıntılı site analizi (kenar çubuğu)", "search-page.svg", w => { toggleSeo(w).catch(e => console.error(e)); }],
+        [ACCOUNTS_ID, "Test hesapları", "Test hesapları: proje Space'i ve kasadaki kullanıcılarla giriş formunu doldurma (kenar çubuğu)", "passwords.svg", w => { toggleAccounts(w).catch(e => console.error(e)); }],
     ];
     const fresh = [];
     for (const [id, label, tip, icon, cmd] of defs) {
         if (CustomizableUI.getWidget(id)?.provider === CustomizableUI.PROVIDER_API)
             continue;
         CustomizableUI.createWidget({
-            id, type: "button", label, tooltiptext: tip,
-            defaultArea: CustomizableUI.areas.includes(FOOT_AREA) ? FOOT_AREA : CustomizableUI.AREA_NAVBAR,
+            id, type: "button", label, tooltiptext: tip, defaultArea: area,
             onCreated(node) { node.style.listStyleImage = `url("chrome://browser/skin/zen-icons/${icon}")`; },
             onCommand(ev) { cmd(winOfNode(ev.target)); },
         });
         fresh.push(id);
     }
-    // İlk kurulumda alt sırada "+" düğmesinin önüne yerleştir (sonra kullanıcı istediği yere taşıyabilir).
-    if (!Services.prefs.getBoolPref(PLACED_PREF, false) && CustomizableUI.areas.includes(FOOT_AREA)) {
+    // Bir kez: önceki sürümlerin alt sıraya (Space simgelerinin yanına) koyduğu düğmeleri araç satırına taşı.
+    if (row && !Services.prefs.getBoolPref(ROW_PREF, false)) {
         try {
-            const ids = CustomizableUI.getWidgetIdsInArea(FOOT_AREA);
-            const plus = ids.indexOf("zen-create-new-button");
-            let pos = plus >= 0 ? plus : ids.length;
-            for (const id of [SCREENSHOT_ID, DEVICES_ID, SEO_ID]) {
-                CustomizableUI.addWidgetToArea(id, FOOT_AREA, pos++);
+            let pos = 0;
+            for (const id of TOOL_IDS) {
+                const where = CustomizableUI.getPlacementOfWidget(id)?.area;
+                if (!where || where === FOOT_AREA)
+                    CustomizableUI.addWidgetToArea(id, TOOLS_AREA, pos);
+                pos++;
             }
-            Services.prefs.setBoolPref(PLACED_PREF, true);
+            Services.prefs.setBoolPref(ROW_PREF, true);
         }
         catch (e) {
-            console.error("nar sayfa araçları: yerleştirme", e);
+            console.error("nar sayfa araçları: düğmeleri taşıma", e);
         }
     }
     return fresh;
 }
 export function installPageTools(window) {
     try {
-        createWidgets();
+        createWidgets(window);
     }
     catch (e) {
         console.error("nar sayfa araçları: düğmeler", e);
@@ -212,5 +266,7 @@ export function installPageTools(window) {
         screenshot: (o) => takeScreenshot(window, o),
         openDevices: (url) => openDevices(window, url),
         toggleSeo: (force) => toggleSeo(window, force),
+        toggleAccounts: (force) => toggleAccounts(window, force),
+        openProjectSpace: (name, tabs) => openProjectSpace(window, name, tabs),
     };
 }

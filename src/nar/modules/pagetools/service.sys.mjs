@@ -80,6 +80,10 @@ export function createPageToolsService(d) {
             throw fail("unsupportedPage", `bu sayfada çalışmaz: ${tab.linkedBrowser.currentURI?.spec} (yalnız http, https ve file sayfaları)`);
         }
     };
+    /** Giriş formunu doldur (yalnız üst belge). Değerler actor iletisinde taşınır; yanıt değer içermez. */
+    async function fillLogin(tab, data) {
+        return using(async () => actorOf(tab).sendQuery("fillLogin", data));
+    }
     async function fullPageScreenshot(o) {
         return using(async () => {
             const t0 = Date.now();
@@ -155,7 +159,7 @@ export function createPageToolsService(d) {
     async function seoFacts(tab) {
         return using(() => actorOf(tab).sendQuery("seoFacts"));
     }
-    return { fullPageScreenshot, seoFacts, get actorRefs() { return refs; } };
+    return { fullPageScreenshot, seoFacts, fillLogin, get actorRefs() { return refs; } };
 }
 let singleton = null;
 export function narPageTools(d) { return (singleton ??= createPageToolsService(d)); }

@@ -56,8 +56,16 @@ EXTRA_JS_MODULES.nar.browser["tab-lifecycle"] += [
 ]
 
 EXTRA_JS_MODULES.nar.browser.ui += [
+    "modules/browser/ui/connections-entry.sys.mjs",
+    "modules/browser/ui/grab-entry.sys.mjs",
     "modules/browser/ui/page-tools.sys.mjs",
+    "modules/browser/ui/project-space.sys.mjs",
+    "modules/browser/ui/space-bar.sys.mjs",
     "modules/browser/ui/toolbar.sys.mjs",
+]
+
+EXTRA_JS_MODULES.nar.connections += [
+    "modules/connections/service.sys.mjs",
 ]
 
 EXTRA_JS_MODULES.nar.contracts += [
@@ -68,6 +76,14 @@ EXTRA_JS_MODULES.nar.contracts += [
 EXTRA_JS_MODULES.nar.events += [
     "modules/events/event-bus.sys.mjs",
     "modules/events/event-factory.sys.mjs",
+]
+
+EXTRA_JS_MODULES.nar.grab += [
+    "modules/grab/core.sys.mjs",
+    "modules/grab/grouping.sys.mjs",
+    "modules/grab/service.sys.mjs",
+    "modules/grab/store.sys.mjs",
+    "modules/grab/tools.sys.mjs",
 ]
 
 EXTRA_JS_MODULES.nar.harness += [
@@ -99,6 +115,13 @@ EXTRA_JS_MODULES.nar.ui += [
     "modules/ui/toolbox-panels.sys.mjs",
 ]
 
+EXTRA_JS_MODULES.nar.vault += [
+    "modules/vault/bridge.sys.mjs",
+    "modules/vault/parse.sys.mjs",
+    "modules/vault/passwault.sys.mjs",
+    "modules/vault/service.sys.mjs",
+]
+
 EXTRA_JS_MODULES.nar.workbench += [
     "modules/workbench/gecko.sys.mjs",
     "modules/workbench/http.sys.mjs",
@@ -110,6 +133,52 @@ EXTRA_JS_MODULES.nar.workbench += [
 
 # Paneller: chrome://browser/content/nar/<ad>
 JAR_MANIFESTS += ["jar.mn"]
+
+# Bağlayıcılar (düz dosya): <uygulama>/browser/nar/connectors/…
+FINAL_TARGET_FILES.nar.connectors += [
+    "connectors/passwault-kur.mjs",
+]
+
+FINAL_TARGET_FILES.nar.connectors.passwault.clients.mcp += [
+    "connectors/passwault/clients/mcp/kur.mjs",
+    "connectors/passwault/clients/mcp/package-lock.json",
+    "connectors/passwault/clients/mcp/package.json",
+    "connectors/passwault/clients/mcp/README.md",
+    "connectors/passwault/clients/mcp/ssh-geri-yukle.mjs",
+]
+
+FINAL_TARGET_FILES.nar.connectors.passwault.clients.mcp.bin += [
+    "connectors/passwault/clients/mcp/bin/passwault-askpass",
+]
+
+FINAL_TARGET_FILES.nar.connectors.passwault.clients.mcp.src += [
+    "connectors/passwault/clients/mcp/src/anahtarlik.mjs",
+    "connectors/passwault/clients/mcp/src/araclar.mjs",
+    "connectors/passwault/clients/mcp/src/askpass.mjs",
+    "connectors/passwault/clients/mcp/src/ayar.mjs",
+    "connectors/passwault/clients/mcp/src/dis-kaynak.mjs",
+    "connectors/passwault/clients/mcp/src/geriyukle.mjs",
+    "connectors/passwault/clients/mcp/src/gunluk.mjs",
+    "connectors/passwault/clients/mcp/src/http.mjs",
+    "connectors/passwault/clients/mcp/src/istemci.mjs",
+    "connectors/passwault/clients/mcp/src/kasa.mjs",
+    "connectors/passwault/clients/mcp/src/kripto.mjs",
+    "connectors/passwault/clients/mcp/src/kurulum.mjs",
+    "connectors/passwault/clients/mcp/src/onay.mjs",
+    "connectors/passwault/clients/mcp/src/politika.mjs",
+    "connectors/passwault/clients/mcp/src/sifre.mjs",
+    "connectors/passwault/clients/mcp/src/sunucu.mjs",
+    "connectors/passwault/clients/mcp/src/tty.mjs",
+]
+
+FINAL_TARGET_FILES.nar.connectors.passwault.scripts += [
+    "connectors/passwault/scripts/ssh-ice-aktarim.mjs",
+]
+
+FINAL_TARGET_FILES.nar.connectors.passwault.web.js += [
+    "connectors/passwault/web/js/crypto.js",
+    "connectors/passwault/web/js/platform.js",
+]
 
 # Başlangıç kancaları (browser-window-delayed-startup → İz A hibernator, araç çubuğu)
 EXTRA_COMPONENTS += ["nar.manifest"]

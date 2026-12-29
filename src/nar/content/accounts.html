@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- nar — proje test hesapları kenar çubuğu. chrome://browser/content/nar/accounts.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · Test hesapları</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/accounts.css" />
+    <script type="module" src="chrome://browser/content/nar/accounts.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <strong>Kaynak</strong>
+        <div id="sources" role="radiogroup" aria-label="Kaynak">
+          <button class="chip" role="radio" data-source="owlvault">OwlVault</button>
+          <button class="chip" role="radio" data-source="passwault">passWault</button>
+        </div>
+      </div>
+      <div class="row">
+        <strong>Proje</strong>
+        <div id="projects" role="radiogroup" aria-label="Proje"></div>
+        <button id="refresh" title="Kasadan yeniden al">↻</button>
+      </div>
+      <div class="row">
+        <button id="open-space" class="primary" disabled>Space'i aç</button>
+        <span id="space-info" class="muted"></span>
+      </div>
+    </header>
+    <div id="state" role="status"></div>
+
+    <section id="site" hidden>
+      <div class="host"><span class="muted">Bu sekme:</span> <code id="host">—</code></div>
+      <div id="tenants" role="radiogroup" aria-label="Kiracı"></div>
+      <div id="tenant-info" class="muted"></div>
+      <div class="row">
+        <input id="q" type="search" placeholder="Kullanıcı ara: ad, e-posta, rol, şirket…" aria-label="Kullanıcı ara" />
+      </div>
+      <label class="opt"><input type="checkbox" id="autosubmit" /> Doldurunca giriş yap</label>
+      <div id="count" class="muted"></div>
+      <ul id="accounts"></ul>
+      <button id="show-other" class="link" hidden></button>
+    </section>
+
+    <section id="elsewhere" hidden>
+      <p class="muted">Bu sekmenin adresi <span class="src-name">kasadaki</span> kiracı adreslerinde yok. Projenin adresleri:</p>
+      <ul id="links"></ul>
+    </section>
+
+    <details id="export">
+      <summary><strong>Tarayıcı girişlerini passWault'a aktar</strong> <span class="muted">(isteğe bağlı)</span></summary>
+      <p class="muted">Tarayıcının kayıtlı girişleri (Ayarlar → Parolalar) seçtiğiniz kadarıyla passWault'a "Tarayıcı girişi" kaydı olarak
+        aktarılır; aynı adres + kullanıcı için kayıt varsa parolası güncellenir. Önce önizleyin; passWault yeni sır kaydında onay isteyebilir.</p>
+      <div class="row">
+        <label class="opt"><input type="checkbox" id="export-all" /> Bütün kayıtlı girişler (kapalıyken: projenin ve bu sekmenin adresleri)</label>
+      </div>
+      <div class="row">
+        <label for="export-project">Proje</label>
+        <input id="export-project" type="text" placeholder="(boş: projesiz)" />
+      </div>
+      <div id="export-count" class="muted"></div>
+      <ul id="export-list"></ul>
+      <div class="row">
+        <button id="export-preview">Önizle</button>
+        <button id="export-run" class="primary" disabled>passWault'a aktar</button>
+      </div>
+      <div id="export-state" role="status"></div>
+    </details>
+
+    <footer class="muted">
+      Kullanıcılar ve parolalar seçili kasadan (<span class="src-name">OwlVault</span>) gelir; parola yalnız doldururken çözülür ve tarayıcıya kaydedilmez.
+      <span id="bridge-src"></span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!-- nar — medya indirme kenar çubuğu (YouTube / Spotify). chrome://browser/content/nar/grab.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: data:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · Medya indir</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/grab.css" />
+    <script type="module" src="chrome://browser/content/nar/grab.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="row top">
+        <strong>Medya indir</strong>
+        <span id="active" class="muted"></span>
+        <button id="open-folder" class="icon" title="İndirme klasörünü aç">Klasör</button>
+      </div>
+      <div id="tools-warn" class="warn" hidden>
+        <span id="tools-warn-text"></span>
+        <button id="tools-warn-go" class="primary">Araçları kur</button>
+      </div>
+      <section id="here" hidden>
+        <div class="here-head"><span id="here-src" class="src"></span> <span id="here-title" class="ellipsis"></span></div>
+        <div class="row">
+          <div id="here-kind" role="radiogroup" aria-label="Tür">
+            <button class="chip" role="radio" data-kind="audio">Ses</button>
+            <button class="chip" role="radio" data-kind="video">Video</button>
+          </div>
+          <select id="here-format" aria-label="Ses biçimi"></select>
+          <select id="here-quality" aria-label="Kalite"></select>
+          <button id="here-go" class="primary">İndir</button>
+        </div>
+        <button id="here-list" class="link" hidden>Listenin tamamını indir</button>
+      </section>
+      <form id="url-form" class="row" autocomplete="off">
+        <input id="url" type="text" placeholder="Bağlantı yapıştır: YouTube video / liste, Spotify parça / albüm / liste" aria-label="Bağlantı" />
+        <button id="url-go" type="submit">Ekle</button>
+      </form>
+    </header>
+
+    <div id="notice" role="status" hidden><span id="notice-text"></span><button id="notice-x" class="icon" title="Kapat">×</button></div>
+
+    <section id="import-offer" class="card" hidden>
+      <strong>LogosGrab verisi bulundu.</strong>
+      <span class="muted">Geçmiş, kara liste ve gruplama kuralları nar'a alınabilir; LogosGrab'a dokunulmaz.</span>
+      <div class="row"><button id="offer-open" class="primary">Gözden geçir ve al</button><button id="offer-hide">Gizle</button></div>
+    </section>
+
+    <section id="jobs-sec">
+      <div class="row head">
+        <h2>İndirmeler</h2>
+        <button id="clear-finished" hidden>Bitenleri temizle</button>
+      </div>
+      <div id="jobs"></div>
+      <p id="empty" class="muted">Henüz indirme yok. YouTube ya da Spotify sayfasında "İndir"e basın, bağlantı yapıştırın ya da bir bağlantıya sağ tıklayıp "Medya indir"i seçin.</p>
+    </section>
+
+    <details id="settings">
+      <summary><strong>Ayarlar</strong></summary>
+      <label class="col">İndirme klasörü
+        <span class="row"><input id="out-dir" type="text" readonly /><button id="out-pick">Seç…</button></span></label>
+      <div class="grid">
+        <label>Varsayılan tür
+          <select id="def-kind"><option value="audio">Ses</option><option value="video">Video</option></select></label>
+        <label>Ses biçimi <select id="def-format"></select></label>
+        <label>Ses kalitesi <select id="def-bitrate"></select></label>
+        <label>Video kalitesi <select id="def-quality"></select></label>
+      </div>
+      <label class="opt"><input type="checkbox" id="def-thumb" /> Kapak görselini göm (ses)</label>
+      <label class="opt"><input type="checkbox" id="def-meta" /> Üstveriyi göm (başlık, sanatçı…)</label>
+      <label class="opt">Aynı anda en çok <input id="max-par" type="number" min="1" max="8" /> indirme</label>
+      <label class="opt"><input type="checkbox" id="to-downloads" /> Biten dosyaları tarayıcının İndirilenler listesine de ekle</label>
+      <label class="opt"><input type="checkbox" id="notify" /> İndirme bitince bildirim göster</label>
+      <label class="opt"><input type="checkbox" id="cookies" /> Tarayıcı oturumunu kullan (giriş gerektiren videolar)</label>
+      <p class="muted small">Açıkken yt-dlp bu profilin çerezlerini (YouTube'daki oturumunuz) okuyarak indirir. Çerezler bu bilgisayardan çıkmaz;
+        yalnız indirme yapılan siteye, tarayıcının da gönderdiği şekilde gider. Varsayılan kapalı.</p>
+    </details>
+
+    <details id="tools">
+      <summary><strong>Araçlar</strong> <span id="tools-badge" class="badge"></span></summary>
+      <p class="muted small">İndirme yt-dlp (YouTube), spotdl (Spotify) ve ffmpeg ile yapılır. Önce sistemde kurulu olan kullanılır; yoksa
+        "Kur" nar'ın kendi klasörüne indirir ve yayıncının SHA-256 özetiyle doğrular.</p>
+      <table id="tools-table"><tbody></tbody></table>
+      <div class="row"><button id="tools-refresh">Yeniden denetle</button><span id="tools-dir" class="muted small ellipsis"></span></div>
+      <div id="tools-msg" class="msg" role="status"></div>
+    </details>
+
+    <details id="history">
+      <summary><strong>Geçmiş</strong> <span id="hist-count" class="muted"></span></summary>
+      <div class="row"><input id="hist-q" type="search" placeholder="Ara: başlık, sanatçı, dosya" /><button id="hist-clear">Geçmişi sil</button></div>
+      <ul id="hist-list"></ul>
+      <button id="hist-more" class="link" hidden>Daha fazla</button>
+    </details>
+
+    <details id="blacklist">
+      <summary><strong>Kara liste</strong> <span id="bl-count" class="muted"></span></summary>
+      <p class="muted small">Kara listedeki parçalar ve yasaklı kelime içerenler hiçbir zaman indirilmez. Bir listede parçanın işaretini kaldırmak onu kara listeye alır.</p>
+      <form id="kw-form" class="row"><input id="kw" type="text" placeholder="Yasaklı kelime (ör. canlı, remix)" /><button type="submit">Ekle</button></form>
+      <div id="kw-list" class="chips"></div>
+      <ul id="bl-tracks"></ul>
+    </details>
+
+    <details id="grouping">
+      <summary><strong>Gruplama</strong></summary>
+      <p class="muted small">Listede aynı şarkının farklı yüklemeleri gruplanır; "Gruptan birer tane" her gruptan yalnız birini işaretli bırakır.</p>
+      <label class="opt"><input type="checkbox" id="grp-on" /> Benzer şarkıları grupla</label>
+      <form id="gp-form" class="row"><input id="gp" type="text" placeholder="Her zaman gruplanacak ifade" /><button type="submit">Ekle</button></form>
+      <div id="gp-list" class="chips"></div>
+      <div class="muted small">Gruplamada yok sayılanlar ("Ayır" ile eklenir):</div>
+      <div id="ig-list" class="chips"></div>
+    </details>
+
+    <details id="backup">
+      <summary><strong>Yedek</strong></summary>
+      <p class="muted small">Geçmiş, kara liste, gruplama ve ayarlar her değişiklikte yedek klasörüne kopyalanır; profil silinse bile açılışta geri gelir.</p>
+      <div id="bk-dir" class="muted small"></div>
+      <div class="row">
+        <button id="bk-pick">Klasör seç…</button>
+        <button id="bk-default">Varsayılana dön</button>
+        <button id="bk-now">Şimdi yedekle</button>
+        <button id="bk-restore">Yedekten geri yükle…</button>
+      </div>
+    </details>
+
+    <details id="import">
+      <summary><strong>LogosGrab'dan al</strong></summary>
+      <p class="muted small">LogosGrab uygulamasının geçmişi, kara listesi ve gruplama kuralları nar'dakilerle birleştirilir (hiçbir kayıt silinmez,
+        aynı kayıt iki kez eklenmez). LogosGrab'ın dosyalarına yalnız okunarak bakılır.</p>
+      <div id="imp-info" class="muted small"></div>
+      <label class="opt"><input type="checkbox" id="imp-config" /> Ayarları da al (indirme klasörü, biçim, kalite)</label>
+      <div class="row"><button id="imp-preview">Önizle</button><button id="imp-run" class="primary" disabled>Al</button></div>
+      <div id="imp-msg" class="msg" role="status"></div>
+    </details>
+  </body>
+</html>

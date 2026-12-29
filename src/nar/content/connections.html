@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- nar — bağlantılar: Claude Code ↔ passWault / OwlVault / nar, asistan API anahtarı. chrome://browser/content/nar/connections.html -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>nar · Bağlantılar</title>
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/nar-theme.css" />
+    <link rel="stylesheet" href="chrome://browser/content/nar/connections.css" />
+    <script type="module" src="chrome://browser/content/nar/connections.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Bağlantılar</h1>
+        <p class="lead">nar'ı kasalara ve Claude'a bağlayın. <strong>Hepsi isteğe bağlıdır</strong>; istediğinizi kurun, gerisini atlayın.
+          Bu ekran daha sonra <em>Ayarlar → nar bağlantıları</em>'ndan açılır.</p>
+        <div id="env" class="env" role="status">Ortam denetleniyor…</div>
+      </header>
+
+      <!-- passWault -->
+      <section id="pw" class="card">
+        <h2>passWault <span class="badge" id="pw-badge"></span></h2>
+        <p class="muted">Test kullanıcıları ve parolalar passWault'tan gelir; tarayıcı girişleri isteğe bağlı olarak passWault'a aktarılır.
+          Bağlayıcı tarayıcıyla birlikte gelir ve passWault'ta <strong>ajan hesabı</strong> olarak çalışır: yalnız o hesaba paylaştığınız kayıtları görür.</p>
+        <ol class="steps">
+          <li id="pw-step-install">
+            <div class="step-head"><strong>1. Bağlayıcıyı kur</strong> <span class="st" id="pw-install-st"></span></div>
+            <div class="muted small" id="pw-install-info"></div>
+            <button id="pw-install">Kur</button>
+          </li>
+          <li id="pw-step-register">
+            <div class="step-head"><strong>2. Bu cihazı passWault'a kaydet</strong> <span class="st" id="pw-reg-st"></span></div>
+            <form id="pw-form" autocomplete="off">
+              <label>Sunucu <input id="pw-server" type="url" placeholder="https://passwault.cemgora.com.tr" /></label>
+              <label>Ajan hesabı <input id="pw-agent" type="text" placeholder="ör. yunus-claude" required /></label>
+              <label>Ajan hesabının kasa parolası <input id="pw-pass" type="password" required /></label>
+              <label>2FA kodu (Authenticator) <input id="pw-totp" type="text" inputmode="numeric" pattern="[0-9 ]{6,8}" required /></label>
+              <label>Sahip (kendi passWault kullanıcı adınız) <input id="pw-owner" type="text" placeholder="ör. yunus" required /></label>
+              <label>Cihaz adı <input id="pw-device" type="text" /></label>
+              <button id="pw-register" class="primary" type="submit">Kaydet</button>
+            </form>
+            <div id="pw-fp" hidden>
+              <p><strong id="pw-fp-owner"></strong> kullanıcısının anahtar parmak izi:</p>
+              <code id="pw-fp-value" class="fp"></code>
+              <p class="muted small">passWault'ta <em>Ayarlar → Güvenlik</em>'teki kendi parmak izinizle karşılaştırın. Aynı değilse iptal edin.</p>
+              <label>ASLA listesi — sırrın hiçbir koşulda gitmeyeceği sunucular (virgülle, isteğe bağlı)
+                <input id="pw-never" type="text" placeholder="ör. *.uretim.ornek.com" /></label>
+              <div class="row">
+                <button id="pw-fp-ok" class="primary">Aynı — kurulumu bitir</button>
+                <button id="pw-fp-cancel">Farklı — iptal</button>
+              </div>
+            </div>
+          </li>
+          <li id="pw-step-use">
+            <div class="step-head"><strong>3. Kullanım</strong></div>
+            <label class="opt"><input type="checkbox" id="pw-browser" /> Tarayıcı (Test hesapları paneli) bu bağlayıcıyı kullansın</label>
+            <div class="row">
+              <button id="pw-claude-add">Claude Code'a ekle</button>
+              <button id="pw-claude-remove" hidden>Claude Code'dan kaldır</button>
+              <span class="muted small" id="pw-claude-st"></span>
+            </div>
+          </li>
+        </ol>
+        <div class="msg" id="pw-msg" role="status"></div>
+      </section>
+
+      <!-- OwlVault -->
+      <section id="ow" class="card">
+        <h2>OwlVault <span class="badge" id="ow-badge"></span></h2>
+        <p class="muted">OwlVault bağlayıcısı (owlvault/clients/mcp) bu cihazda kuruluysa yolunu seçin. Ajan parolası işletim sisteminin anahtarlığına yazılır.</p>
+        <form id="ow-form" autocomplete="off">
+          <label>Bağlayıcı (server.mjs)
+            <span class="row"><input id="ow-server" type="text" placeholder="…/owlvault/clients/mcp/src/server.mjs" /><button id="ow-pick" type="button">Seç…</button></span></label>
+          <label>Sunucu adresi (OWLVAULT_URL) <input id="ow-url" type="url" placeholder="https://…/v1" /></label>
+          <label>Ajan kullanıcı adı <input id="ow-user" type="text" /></label>
+          <label>Ajan parolası <input id="ow-pass" type="password" placeholder="anahtarlıkta zaten varsa boş bırakın" /></label>
+          <label class="opt"><input type="checkbox" id="ow-browser" checked /> Tarayıcı kullansın</label>
+          <label class="opt"><input type="checkbox" id="ow-claude" /> Claude Code'a ekle</label>
+          <button id="ow-save" class="primary" type="submit">Kaydet</button>
+        </form>
+        <div class="msg" id="ow-msg" role="status"></div>
+      </section>
+
+      <!-- nar → Claude Code -->
+      <section id="nm" class="card">
+        <h2>Claude Code → nar tarayıcı <span class="badge" id="nm-badge"></span></h2>
+        <p class="muted">Tarayıcının MCP sunucusunu açar ve Claude Code'a ekler; Claude sekmeleri, konsolu, ağı ve sayfaları
+          okuyabilir (yazma işlemleri her seferinde onay ister). Yalnız bu bilgisayardan (127.0.0.1) erişilir.</p>
+        <div class="row">
+          <button id="nm-add" class="primary">Aç ve Claude Code'a ekle</button>
+          <button id="nm-remove" hidden>Claude Code'dan kaldır</button>
+          <span class="muted small" id="nm-st"></span>
+        </div>
+        <div class="msg" id="nm-msg" role="status"></div>
+      </section>
+
+      <!-- Medya indirme araçları -->
+      <section id="gr" class="card">
+        <h2>Medya indirme araçları <span class="badge" id="gr-badge"></span></h2>
+        <p class="muted">"Medya indir" (YouTube / Spotify ses ve video) yt-dlp, ffmpeg, spotdl ve bir JS çalıştırıcısı (deno ya da node) kullanır.
+          Önce sistemdekiler kullanılır; eksikleri nar kendi klasörüne indirir ve yayıncının SHA-256 özetiyle doğrular.</p>
+        <ul id="gr-list" class="small"></ul>
+        <div class="row">
+          <button id="gr-install" class="primary" hidden>Eksikleri kur</button>
+          <button id="gr-open">İndir panelini aç</button>
+        </div>
+        <div class="msg" id="gr-msg" role="status"></div>
+      </section>
+
+      <!-- Asistan API anahtarı -->
+      <section id="ak" class="card">
+        <h2>Asistan: Claude API anahtarı <span class="badge" id="ak-badge"></span></h2>
+        <p class="muted">nar asistanının bulut modeli için. Anahtar Firefox parola deposunda (birincil parolayla şifreli) durur.</p>
+        <form id="ak-form" autocomplete="off" class="row">
+          <input id="ak-key" type="password" placeholder="sk-ant-…" />
+          <button id="ak-save" class="primary" type="submit">Kaydet</button>
+          <button id="ak-test" type="button">Dene</button>
+          <button id="ak-clear" type="button">Sil</button>
+        </form>
+        <label class="opt"><input type="checkbox" id="ak-cloud" /> Asistan bulut modelini (Claude) kullansın</label>
+        <div class="msg" id="ak-msg" role="status"></div>
+      </section>
+
+      <footer class="muted small" id="foot"></footer>
+    </main>
+  </body>
+</html>

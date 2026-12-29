@@ -19,12 +19,20 @@
  *   sekmelerini ŞİMDİ uyut (zaman eşiği yok; seçili, pinned, ses, WebRTC, form vb. korumalar geçerli).
  *   Sayı sekme olaylarıyla (TabBrowserDiscarded/Inserted, TabOpen/Close) ve `nar-hibernation-tick` ile güncellenir.
  *
+ * - Medya indir (grab-entry.ts): YouTube / Spotify ses ve video indirme — düğme, sağ tık menüsü, kenar çubuğu; `narToolbar.grab`.
+ *
+ * - Space çubuğu (space-bar.ts): Space adları + ⌃numara rozeti, satırlı düzen, arayarak geçiş penceresi.
+ *
  * - Sayfa araçları (page-tools.ts): tam sayfa ekran görüntüsü, çoklu cihaz görünümü, SEO incelemesi —
  *   kenar çubuğunun alt düğme sırasında; `narToolbar.pageTools`.
  *
  * Widget'lar CustomizableUI ile süreç başına BİR kez kaydedilir; kullanıcı yerlerini değiştirebilir / kaldırabilir.
  */
 import { installPageTools } from "./page-tools.sys.mjs";
+import { openConnections, maybeFirstRun, hookPreferences } from "./connections-entry.sys.mjs";
+import { ensureSpaceIcons } from "./project-space.sys.mjs";
+import { installSpaceBar } from "./space-bar.sys.mjs";
+import { installGrab } from "./grab-entry.sys.mjs";
 export const ASSISTANT_URL = "chrome://browser/content/nar/assistant.html";
 const ASSISTANT_ID = "nar-assistant-button";
 const HIBERNATION_ID = "nar-hibernation-button";
@@ -292,6 +300,53 @@ export const NarToolbar = {
         }
         catch (e) {
             console.error("nar toolbar: sayfa araçları", e);
+        }
+        try {
+            state.grab = installGrab(window);
+        }
+        catch (e) {
+            console.error("nar toolbar: medya indir", e);
+        }
+        // Bağlantılar: Ayarlar girişi + ilk açılış karşılaması
+        state.openConnections = (o) => openConnections(window, o);
+        try {
+            hookPreferences();
+            maybeFirstRun(window);
+        }
+        catch (e) {
+            console.error("nar toolbar: bağlantılar", e);
+        }
+        // Simgesiz Space'ler alt sırada yalnız nokta olarak görünür: simge ver
+        {
+            let busy = false, again = false;
+            const run = async () => {
+                if (busy) {
+                    again = true;
+                    return;
+                }
+                busy = true;
+                try {
+                    do {
+                        again = false;
+                        await ensureSpaceIcons(window);
+                    } while (again);
+                }
+                catch (e) {
+                    console.error("nar toolbar: space simgeleri", e);
+                }
+                finally {
+                    busy = false;
+                }
+            };
+            run();
+            window.addEventListener("ZenWorkspacesUIUpdate", () => { run(); }); // sonradan simgesiz açılan Space'ler
+        }
+        // Space adları, numaralar ve arayarak geçiş (noktalar yerine)
+        try {
+            state.spaceBar = installSpaceBar(window);
+        }
+        catch (e) {
+            console.error("nar toolbar: space çubuğu", e);
         }
     },
 };

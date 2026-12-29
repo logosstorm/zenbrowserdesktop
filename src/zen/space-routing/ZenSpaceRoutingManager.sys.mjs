@@ -782,7 +782,10 @@ class nsZenSpaceRoutingManager {
    * @returns {string} Returns the default route type for external links
    */
   getDefaultExternalRoute() {
-    return this.#file?.data?.defaultRouteExternal ?? LITTLE_WINDOW_ROUTE;
+    // nar: dış uygulamalardan (WhatsApp, Mail…) gelen bağlantılar varsayılan olarak
+    // küçük pencerede değil, son kullanılan pencerenin etkin space'inde sekme olarak açılır.
+    // Ayarlar > Bağlantılar'daki "küçük pencere" seçimi kaydedilirse o geçerli olur.
+    return this.#file?.data?.defaultRouteExternal ?? MOST_RECENT_SPACE_ROUTE;
   }
 
   /**

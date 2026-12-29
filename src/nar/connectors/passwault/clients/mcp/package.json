@@ -1,0 +1,25 @@
+{
+  "name": "passwault-ajan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "passWault Claude bağlayıcısı (MCP) — sırları Claude'a göstermeden kullanır",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "passwault-ajan": "src/sunucu.mjs",
+    "passwault-askpass": "bin/passwault-askpass"
+  },
+  "scripts": {
+    "kur": "node kur.mjs",
+    "start": "node src/sunucu.mjs",
+    "ssh-geri-yukle": "node ssh-geri-yukle.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@napi-rs/keyring": "2.1.2",
+    "libsodium-wrappers-sumo": "0.7.16",
+    "zod": "4.6.7"
+  }
+}

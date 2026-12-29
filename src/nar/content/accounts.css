@@ -1,0 +1,47 @@
+/* nar — test hesapları kenar çubuğu */
+body { margin: 0; padding: 0 10px 24px; font-size: 13px; }
+header { position: sticky; top: 0; z-index: 2; background: var(--nar-surface); padding: 8px 0 6px; border-bottom: 1px solid var(--in-content-border-color); display: flex; flex-direction: column; gap: 6px; }
+.row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+button { margin: 0; min-height: 26px; padding: 0 10px; }
+.muted { opacity: .75; font-size: .92em; }
+#projects, #tenants { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+.chip { min-height: 24px; padding: 0 9px; border-radius: 12px; font-size: .92em; }
+.chip[aria-checked="true"] { background: var(--nar-accent-soft); border-color: var(--nar-accent); color: var(--nar-accent); font-weight: 600; }
+#refresh { margin-inline-start: auto; min-width: 28px; padding: 0 6px; }
+#state { margin: 8px 0; min-height: 1em; }
+#state.err { color: var(--nar-bad); }
+#state.ok { color: var(--nar-good); }
+#state.busy::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 6px; border-radius: 50%;
+  border: 2px solid var(--nar-accent); border-inline-end-color: transparent; animation: spin .8s linear infinite; vertical-align: -1px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+section[hidden] { display: none; }
+.host { margin: 4px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tenant-info { margin: 4px 0 6px; }
+#q { flex: 1; margin: 0; min-height: 26px; }
+.opt { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+#count { margin: 4px 0; }
+#accounts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+#accounts li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; padding: 6px 8px; border-radius: 6px;
+  border: 1px solid var(--in-content-border-color); }
+#accounts li:hover { border-color: var(--nar-accent); }
+#accounts .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#accounts .email { font-family: monospace; font-size: .9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; grid-column: 1; }
+#accounts .meta { grid-column: 1; font-size: .88em; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#accounts .acts { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 4px; }
+#accounts .acts button { min-height: 24px; padding: 0 8px; }
+#accounts li.off { opacity: .6; }
+.badge { display: inline-block; font-size: .8em; padding: 0 5px; border-radius: 4px; margin-inline-start: 4px; background: var(--nar-warn-bg); }
+button.link { background: none; border: none; color: var(--nar-accent); padding: 0; min-height: 0; margin-top: 6px; cursor: pointer; text-decoration: underline; }
+#links { padding-inline-start: 16px; }
+#links li { margin: 3px 0; }
+footer { margin-top: 16px; line-height: 1.4; }
+#sources { display: flex; gap: 4px; }
+#export { margin-top: 14px; border-top: 1px solid var(--in-content-border-color); padding-top: 8px; }
+#export summary { cursor: pointer; }
+#export-project { flex: 1; margin: 0; min-height: 24px; }
+#export-list { list-style: none; margin: 6px 0; padding: 0; max-height: 260px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+#export-list li { display: flex; align-items: center; gap: 6px; font-size: .92em; }
+#export-list li .o { font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+#export-list li .u { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40%; }
+#export-state.err { color: var(--nar-bad); }
+#export-state.ok { color: var(--nar-good); }

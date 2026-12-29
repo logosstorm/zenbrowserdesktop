@@ -7,6 +7,8 @@
  *  - prescroll: sayfayı adım adım sona kadar kaydırır (tembel yüklenen görsel / içerik gelsin), görsellerin
  *    çözülmesini kısa süre bekler, kaydırmayı eski yerine koyar; yeni boyutu döndürür
  *  - seoFacts: SEO olguları (seo-facts.ts; yalnız okur)
+ *  - fillLogin: giriş formunu doldurur (e-posta / kullanıcı, parola, kiracı kodu); isteğe bağlı gönderir.
+ *    Değerler yalnız alanlara yazılır; hiçbir yere kaydedilmez ve yanıtta geri dönmez.
  * Actor yalnız kullanımdayken kayıtlıdır (servis referans sayar).
  */
 import { collectSeoFacts } from "./seo-facts.sys.mjs";
@@ -18,6 +20,7 @@ export class NarPageToolsChild extends Base {
             case "geometry": return this.geometry();
             case "prescroll": return this.prescroll(msg.data ?? {});
             case "seoFacts": return collectSeoFacts(this.contentWindow, this.document);
+            case "fillLogin": return this.fillLogin(msg.data ?? {});
         }
         return null;
     }
@@ -68,5 +71,86 @@ export class NarPageToolsChild extends Base {
         win.scrollTo({ left: start.x, top: start.y, behavior: "instant" });
         await frame();
         return { ...this.geometry(), steps, ms: Date.now() - t0, truncated: y >= maxHeight };
+    }
+    async fillLogin(o) {
+        const win = this.contentWindow;
+        const doc = this.document;
+        const sleep = (ms) => new Promise(r => win.setTimeout(r, ms));
+        const visible = (e) => {
+            if (!e || e.disabled || e.readOnly || e.type === "hidden")
+                return false;
+            const r = e.getBoundingClientRect();
+            const cs = win.getComputedStyle(e);
+            return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none";
+        };
+        const labelText = (e) => {
+            const parts = [e.name, e.id, e.placeholder, e.getAttribute("aria-label"), e.getAttribute("autocomplete"), e.getAttribute("formcontrolname")];
+            for (const l of Array.from((e.labels ?? [])))
+                parts.push(l.textContent);
+            const lb = e.getAttribute("aria-labelledby");
+            if (lb)
+                for (const id of lb.split(/\s+/))
+                    parts.push(doc.getElementById(id)?.textContent);
+            return parts.filter(Boolean).join(" ").toLocaleLowerCase("tr");
+        };
+        const inputs = Array.from(doc.querySelectorAll("input")).filter(visible);
+        const pw = inputs.find(e => e.type === "password") ?? null;
+        const scope = pw?.form ? inputs.filter(e => e.form === pw.form) : inputs;
+        const TENANT = /kirac[ıi]|tenant|kurulum|firma ?kod|şirket ?kod|sirket ?kod|company|organi[sz]ation|workspace|install/;
+        const USER = /e-?posta|e-?mail|mail|user|kullan[ıi]c[ıi]|login|giriş|username/;
+        const textual = (e) => ["text", "email", "tel", ""].includes(e.type);
+        const tenantField = scope.find(e => textual(e) && TENANT.test(labelText(e))) ?? null;
+        const before = (e) => !pw || (e.compareDocumentPosition(pw) & 4) !== 0; // e, parola alanından önce
+        const userField = scope.find(e => e !== tenantField && e.type === "email" && before(e)) ??
+            scope.find(e => e !== tenantField && textual(e) && /username|email/.test(String(e.getAttribute("autocomplete") ?? "")) && before(e)) ??
+            scope.find(e => e !== tenantField && textual(e) && USER.test(labelText(e)) && before(e)) ??
+            [...scope].reverse().find(e => e !== tenantField && textual(e) && before(e)) ?? null;
+        const proto = win.HTMLInputElement.prototype;
+        const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+        const put = (e, v) => {
+            e.focus();
+            if (setter)
+                setter.call(e, v);
+            else
+                e.value = v;
+            e.dispatchEvent(new win.Event("input", { bubbles: true }));
+            e.dispatchEvent(new win.Event("change", { bubbles: true }));
+            e.blur?.();
+        };
+        const filled = { user: false, password: false, tenant: false };
+        if (tenantField && o.tenant != null && o.tenant !== "") {
+            put(tenantField, o.tenant);
+            filled.tenant = true;
+        }
+        if (userField && o.email) {
+            put(userField, o.email);
+            filled.user = true;
+        }
+        if (pw && o.password) {
+            put(pw, o.password);
+            filled.password = true;
+        }
+        let submitted = false;
+        if (o.submit && (filled.password || filled.user)) {
+            await sleep(150);
+            const form = (pw ?? userField)?.form ?? null;
+            const SUBMIT = /giriş|giris|oturum aç|login|log in|sign in|devam|continue|ileri|next/;
+            const buttons = Array.from((form ?? doc).querySelectorAll("button, input[type=submit]")).filter(visible);
+            const btn = buttons.find(b => b.type === "submit" && !b.disabled) ?? buttons.find(b => SUBMIT.test(String(b.textContent || b.value || "").toLocaleLowerCase("tr")) && !b.disabled);
+            if (btn) {
+                btn.click();
+                submitted = true;
+            }
+            else if (form) {
+                form.requestSubmit();
+                submitted = true;
+            }
+        }
+        return {
+            filled, submitted,
+            step: !pw && filled.user ? "user-only" : !userField && filled.password ? "password-only" : "full",
+            found: { user: !!userField, password: !!pw, tenant: !!tenantField },
+            url: String(doc.location?.href ?? ""),
+        };
     }
 }
